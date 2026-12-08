@@ -619,14 +619,16 @@ $("glogin").onclick=async()=>{const p=new GoogleAuthProvider();p.setCustomParame
   try{await signInWithPopup(auth,p)}catch(e){
     if(e?.code==="auth/popup-blocked"||e?.code==="auth/operation-not-supported-in-this-environment"){try{await signInWithRedirect(auth,p)}catch(x){$("gmsg").textContent="ล็อกอินไม่สำเร็จ: "+(x?.code||x)}}
     else if(e?.code!=="auth/popup-closed-by-user"&&e?.code!=="auth/cancelled-popup-request")$("gmsg").textContent=e?.code==="auth/unauthorized-domain"?"เว็บนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)":"ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง ("+(e?.code||e)+")"}};
-let booksUnsub=null;
+let booksUnsub=null,denyMsg="";
 function startData(){
   const timer=setTimeout(()=>setStatus("เชื่อมต่อช้ากว่าปกติ ลองรีเฟรชหน้าอีกครั้ง"),10000);
   sample=null;canRead=false;assets=assetsFs;$("drop").hidden=false;clearSlip();
   booksUnsub=db.collection("books").onSnapshot(s=>{clearTimeout(timer);books=s.docs.map(d=>({id:d.id,...d.data()}));
     renderTabs();const mine=myBooks();
     if(cur&&cur===pending){}else if(!mine.find(b=>b.id===cur)){cur=null;if(mine[0])pick(mine[0].id)}else if(!txUnsub)pick(cur);else render()},
-   e=>{clearTimeout(timer);setStatus("โหลดข้อมูลไม่สำเร็จ: "+(e?.message||e))});
+   e=>{clearTimeout(timer);
+    if(e?.code==="permission-denied"){denyMsg="บัญชี "+(auth.currentUser?.email||"นี้")+" ยังไม่ได้รับสิทธิ์ใช้งาน ตอนนี้เปิดให้เฉพาะคนที่ได้รับอนุญาตเท่านั้น";signOut(auth);return}
+    setStatus("โหลดข้อมูลไม่สำเร็จ: "+(e?.message||e))});
   const j=new URLSearchParams(location.search).get("join");
   if(j){const u=new URL(location.href);u.searchParams.delete("join");history.replaceState(null,"",u);
     joinByCode(j.trim().toUpperCase()).then(r=>{if(!r.ok)toast(r.msg)})}
@@ -640,7 +642,7 @@ function startData(){
   db=makeDb();user=userFs;
   if(/[?&]join=/.test(location.search))setStatus("ล็อกอินก่อน แล้วจะพาเข้าสมุดที่ได้รับเชิญ");
   onAuthStateChanged(auth,async u=>{
-    if(!u){me=null;if(booksUnsub){booksUnsub();booksUnsub=null}gate(true);if(!/[?&]join=/.test(location.search))setStatus("ล็อกอินเพื่อเริ่มใช้งาน");return}
+    if(!u){me=null;if(booksUnsub){booksUnsub();booksUnsub=null}if(txUnsub){try{txUnsub()}catch(e){}txUnsub=null}books=[];txs=[];gate(true,denyMsg);denyMsg="";if(!/[?&]join=/.test(location.search))setStatus("ล็อกอินเพื่อเริ่มใช้งาน");return}
     me=u.uid;names[me]=u.displayName||"ฉัน";gate(false);setStatus("กำลังโหลดสมุดบัญชี…");
     setDoc(doc(fs,"users",me),{name:(u.displayName||"สมาชิก").slice(0,80),photo:u.photoURL||null,updatedAt:Date.now()}).catch(()=>{});
     startData()});

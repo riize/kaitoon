@@ -1,7 +1,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    // ตอนนี้เปิดให้ใช้เฉพาะอีเมลในรายการนี้ (ใส่อีเมล Gmail ตัวพิมพ์เล็ก)
+    function allowedEmails() { return ['you@gmail.com', 'partner@gmail.com']; }
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in allowedEmails();
+    }
     function uid() { return request.auth.uid; }
     function bookData(b) { return get(/databases/$(database)/documents/books/$(b)).data; }
     function isMember(b) { return signedIn() && uid() in bookData(b).members; }
