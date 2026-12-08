@@ -264,7 +264,7 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
 <script type="module">
 import {firebaseConfig} from "./config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,writeBatch,arrayUnion} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 {
 const CATS={out:["อาหาร","เดินทาง","ค่าเช่า/ผ่อนบ้าน","ค่าน้ำ ไฟ เน็ต","ของใช้ในบ้าน","ช้อปปิ้ง","สุขภาพ","บันเทิง","การศึกษา","ลูก/ครอบครัว","อื่นๆ"],in:["เงินเดือน","งานเสริม/ฟรีแลนซ์","ขายของ","ดอกเบี้ย/ลงทุน","ได้รับเงิน/ของขวัญ","อื่นๆ"]};
@@ -615,10 +615,16 @@ function makeDb(){
       delete(){return deleteDoc(d)}}}}}}}
 const userFs={async profiles(ids){const o={};await Promise.all(ids.map(async i=>{try{const s=await getDoc(doc(fs,"users",i));if(s.exists())o[i]=s.data()}catch(e){}}));return o}};
 function gate(show,msg){$("gate").hidden=!show;$("gmsg").textContent=msg||"";$("tabs").hidden=show;if(show){$("main").hidden=true;$("tabbar").hidden=true}}
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 $("glogin").onclick=async()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});$("gmsg").textContent="";
-  try{await signInWithPopup(auth,p)}catch(e){
-    if(e?.code==="auth/popup-blocked"||e?.code==="auth/operation-not-supported-in-this-environment"){try{await signInWithRedirect(auth,p)}catch(x){$("gmsg").textContent="ล็อกอินไม่สำเร็จ: "+(x?.code||x)}}
-    else if(e?.code!=="auth/popup-closed-by-user"&&e?.code!=="auth/cancelled-popup-request")$("gmsg").textContent=e?.code==="auth/unauthorized-domain"?"เว็บนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)":"ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง ("+(e?.code||e)+")"}};
+  if(inApp){$("gmsg").textContent="แอปนี้เปิดลิงก์ในเบราว์เซอร์ของตัวเอง Google ไม่ให้ล็อกอินตรงนี้ กดเมนู ⋯ แล้วเลือก \"เปิดใน Chrome\" หรือ \"เปิดใน Safari\" ก่อนนะ";return}
+  try{await signInWithPopup(auth,p)}catch(e){const c=e?.code||"";
+    if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+    $("gmsg").textContent=c==="auth/popup-blocked"?"เบราว์เซอร์บล็อกหน้าต่างล็อกอิน กดปุ่มอีกครั้ง หรืออนุญาตป๊อปอัปสำหรับเว็บนี้"
+      :c==="auth/operation-not-supported-in-this-environment"||standalone?"ล็อกอินจากไอคอนบนหน้าจอโฮมไม่ได้ เปิดเว็บนี้ใน Safari หรือ Chrome แล้วล็อกอินอีกครั้ง"
+      :c==="auth/unauthorized-domain"?"เว็บนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)"
+      :"ล็อกอินไม่สำเร็จ ลองใหม่อีกครั้ง ("+(c||e)+")"}};
 let booksUnsub=null,denyMsg="";
 function startData(){
   const timer=setTimeout(()=>setStatus("เชื่อมต่อช้ากว่าปกติ ลองรีเฟรชหน้าอีกครั้ง"),10000);
