@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function bookData(b) { return get(/databases/$(database)/documents/books/$(b)).data; }
+    function isMember(b) { return signedIn() && uid() in bookData(b).members; }
+    function goodBook(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.inviteCode is string && d.inviteCode.size() == 6
+        && d.members is list && d.members.size() <= 30;
+    }
+    function goodTx(d) {
+      return d.kind in ['in', 'out'] && d.amount is number && d.amount > 0 && d.amount < 1000000000
+        && d.category is string && d.category.size() <= 60
+        && d.date is string && d.date.size() == 10;
+    }
+
+    // ชื่อที่แสดงของผู้ใช้ ใครล็อกอินแล้วก็อ่านได้ แก้ได้เฉพาะของตัวเอง
+    match /users/{u} {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid() == u
+        && request.resource.data.keys().hasOnly(['name', 'photo', 'updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+    }
+
+    // รหัสเชิญ -> สมุด เปิดดูได้ทีละรหัสเท่านั้น ดูรายการทั้งหมดไม่ได้
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, update: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['bookId'])
+        && getAfter(/databases/$(database)/documents/books/$(request.resource.data.bookId)).data.owner == uid()
+        && getAfter(/databases/$(database)/documents/books/$(request.resource.data.bookId)).data.inviteCode == code;
+      allow delete: if signedIn() && bookData(resource.data.bookId).owner == uid();
+    }
+
+    match /books/{b} {
+      // เห็นได้เฉพาะสมาชิกของสมุด
+      allow read: if signedIn() && uid() in resource.data.members;
+      allow create: if signedIn() && goodBook(request.resource.data)
+        && request.resource.data.owner == uid()
+        && request.resource.data.members == [uid()];
+      allow update: if signedIn() && goodBook(request.resource.data) && (
+        // เจ้าของสมุดแก้ได้ทุกอย่าง ยกเว้นเปลี่ยนเจ้าของ
+        (uid() == resource.data.owner
+          && request.resource.data.owner == resource.data.owner
+          && uid() in request.resource.data.members)
+        // สมาชิกออกจากสมุดเองได้
+        || (uid() in resource.data.members && uid() != resource.data.owner
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.toSet() == resource.data.members.toSet().difference([uid()].toSet()))
+        // คนที่มีรหัสเชิญถูกต้อง เพิ่มตัวเองเข้าสมุดได้
+        || (!(uid() in resource.data.members)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'joinCode'])
+          && request.resource.data.joinCode == resource.data.inviteCode
+          && request.resource.data.members.toSet() == resource.data.members.toSet().union([uid()].toSet())
+          && request.resource.data.members.size() == resource.data.members.size() + 1)
+      );
+      allow delete: if signedIn() && uid() == resource.data.owner;
+
+      match /tx/{t} {
+        allow read, delete: if isMember(b);
+        allow create: if isMember(b) && goodTx(request.resource.data) && request.resource.data.by == uid();
+        allow update: if isMember(b) && goodTx(request.resource.data) && request.resource.data.by == resource.data.by;
+      }
+      match /slips/{s} {
+        allow read, delete: if isMember(b);
+        allow create: if isMember(b) && request.resource.data.data is string
+          && request.resource.data.data.size() < 900000 && request.resource.data.by == uid();
+      }
+    }
+  }
+}

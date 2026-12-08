@@ -1,0 +1,13 @@
+{
+  "name": "สมุดบัญชีร่วม",
+  "short_name": "ไข่ตุ๋นจดเงิน",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7eedd",
+  "theme_color": "#f9e8c4",
+  "lang": "th",
+  "icons": [
+    {"src": "app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "app-icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
