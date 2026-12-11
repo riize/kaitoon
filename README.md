@@ -6,6 +6,7 @@
 - `index.html` แอปทั้งหมด (ES module, Firebase JS SDK 13.4.0 จาก gstatic)
 - `config.js` ค่า firebaseConfig ของโปรเจกต์ (ไม่ใช่รหัสลับ)
 - `firestore.rules` กฎความปลอดภัย ต้องวางใน Firebase console > Firestore > Rules แล้วกด Publish
+- `slip.js` + `ocr/` อ่านสลิปในเครื่องด้วย Tesseract.js 7 (ภาษาไทย, Apache-2.0) รูปไม่ถูกส่งออกไปไหน
 - `manifest.webmanifest`, `app-icon.png/svg`, `khaitun.svg` ไอคอนและการติดตั้งลงหน้าจอมือถือ
 
 ## โครงข้อมูล
