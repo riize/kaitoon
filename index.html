@@ -232,8 +232,17 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
     <div id="list"></div>
   </section>
 
-  <section class="card view" id="v-book" aria-label="สมาชิก">
-    <h2>สมาชิกในสมุดนี้</h2>
+  <section class="card view" id="v-book" aria-label="สมุด">
+    <h2>ตั้งค่าสมุด</h2>
+    <form id="bookset" class="bookset">
+      <label for="bsname">ชื่อสมุด</label>
+      <input id="bsname" maxlength="80" required autocomplete="off">
+      <label for="bstype">ประเภท</label>
+      <select id="bstype"><option value="personal">ส่วนตัว</option><option value="couple">คู่รัก</option><option value="family">ครอบครัว</option><option value="group">กลุ่มเพื่อน</option></select>
+      <div class="acts" style="justify-content:flex-start"><button class="btn pri" id="bssave" disabled>บันทึกชื่อสมุด</button></div>
+      <p class="sub" id="bsnote" hidden>เฉพาะคนที่สร้างสมุดเท่านั้นที่เปลี่ยนชื่อได้</p>
+    </form>
+    <h2 style="margin-top:24px">สมาชิกในสมุดนี้</h2>
     <div id="mems"></div>
     <div id="invite"></div>
   </section>
@@ -391,7 +400,16 @@ async function render(){
   renderMembers(b);
   if(chatMsgs.some(m=>m.ids&&m.book===cur))drawLog();
 }
-function renderMembers(b){
+function renderBookSet(b){
+  const own=b.owner===me,f=$("bookset");
+  if(f.dataset.book!==b.id){f.dataset.book=b.id;f.dataset.dirty=""}
+  if(document.activeElement!==$("bsname")&&!f.dataset.dirty){$("bsname").value=b.name||"";$("bstype").value=b.type||"personal"}
+  $("bsname").disabled=$("bstype").disabled=!own;$("bssave").hidden=!own;$("bsnote").hidden=own;
+  const dirty=()=>{const d=$("bsname").value.trim()!==(b.name||"")||$("bstype").value!==(b.type||"personal");f.dataset.dirty=d?"1":"";$("bssave").disabled=!d||!$("bsname").value.trim()};
+  $("bsname").oninput=$("bstype").onchange=dirty;dirty();
+  f.onsubmit=async e=>{e.preventDefault();const nb=book();if(!nb||nb.owner!==me)return;const name=$("bsname").value.trim().slice(0,80);if(!name)return;
+    $("bssave").disabled=true;await save(nb.id,{...strip(nb),name,type:$("bstype").value});f.dataset.dirty="";toast("เปลี่ยนชื่อสมุดเป็น \""+name+"\" แล้ว")}}
+function renderMembers(b){renderBookSet(b);
   $("mems").innerHTML=(b.members||[]).map(id=>{const n=nm(id);return `<div class="mem"><div class="av" style="background:${color(id)}">${esc(n.slice(0,1))}</div><span>${esc(n)}${id===b.owner?' <small class="sub">· ผู้สร้างสมุด</small>':""}</span></div>`}).join("");
   const isOwner=b.owner===me;
   $("invite").innerHTML=`<label>รหัสเชิญเข้าสมุดนี้</label><div class="code num">${esc(b.inviteCode)}</div>
