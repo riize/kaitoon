@@ -47,7 +47,7 @@
 dialog[open]{animation:dlg .3s var(--spring)}dialog[open]::backdrop{animation:fade .25s var(--ease)}
 dialog.closing{animation:dlgout .18s var(--ease) forwards}dialog.closing::backdrop{animation:fade .18s var(--ease) reverse forwards}
 @keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.96)}}@keyframes dlgout{to{opacity:0;transform:translateY(16px) scale(.97)}}@keyframes fade{from{opacity:0}}
-#toast{animation:toast .3s var(--spring)}@keyframes toast{from{opacity:0;transform:translate(-50%,14px)}}
+#toast{animation:toast .3s var(--spring)}@keyframes toast{from{opacity:0;transform:translateY(14px)}}
 .gate{animation:rise .45s var(--ease) both}.gate .pigsvg{animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
 .bub.typing{animation:breathe 1.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.55}}
@@ -158,7 +158,13 @@ input,select{width:100%;min-height:46px;font-size:16px;padding:8px 14px;border-r
 dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);padding:24px;width:min(460px,94vw);max-height:92dvh;overflow:auto}
 dialog::backdrop{background:rgb(40 28 15/.45)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;gap:12px;align-items:center;z-index:9}
+#toast{position:fixed;left:0;right:0;margin:0 auto;bottom:86px;width:max-content;max-width:min(92vw,460px);box-sizing:border-box;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;display:none;gap:12px;align-items:center;z-index:9}
+#toast[popover]{inset:auto 0 86px 0;margin:0 auto;border:0;overflow:visible}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.chip{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:background-color .2s,border-color .2s,transform .15s}
+.chip.on{background:var(--pri);border-color:#e0a232;color:var(--onpri);font-weight:600}.chip.add{background:none;border-style:dashed;color:var(--hero)}.chip.pressing{transform:scale(.92);background:light-dark(#f6d4cc,#4a2f2c);border-color:var(--out)}
+.chiphint{font-size:12px;font-weight:400;color:var(--mute)}#fch{margin-top:6px}
+.btn.danger{color:var(--out);border-color:color-mix(in srgb,var(--out) 45%,transparent)}.btn.danger.pri{background:var(--out);border-color:var(--out);color:#fff;box-shadow:none}
+.zone{border-top:1px solid var(--line);margin-top:24px;padding-top:6px}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:36px}
 .hits button{display:flex;width:100%;text-align:start;gap:10px;align-items:center;margin-top:6px}
 .drop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border:2px dashed light-dark(#e3c48c,#5a4a36);border-radius:20px;cursor:pointer;font-size:15px;background:light-dark(#fdf6e8,#2f2720)}
@@ -173,7 +179,7 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
 .tabbar button{flex:1;min-height:52px;border:0;background:none;border-radius:999px;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:1px;font-size:12.5px;color:var(--mute)}
 .tabbar svg{width:22px;height:22px}
 .tabbar button.on{background:light-dark(#f6e4c2,#3e3326);color:var(--hero)}
-@media(min-width:900px){.tabbar{position:relative;left:auto;bottom:auto;transform:none;grid-column:2;grid-row:1;width:auto;margin-bottom:14px;box-shadow:0 8px 24px -16px rgb(70 45 20/.4)}.tabbar .t-chat{display:none}.app{padding-bottom:32px}#toast{bottom:20px}}
+@media(min-width:900px){.tabbar{position:relative;left:auto;bottom:auto;transform:none;grid-column:2;grid-row:1;width:auto;margin-bottom:14px;box-shadow:0 8px 24px -16px rgb(70 45 20/.4)}.tabbar .t-chat{display:none}.app{padding-bottom:32px}#toast,#toast[popover]{bottom:20px}}
 @media(max-width:899px){.log{height:clamp(260px,calc(100dvh - 390px),560px)}}
 @media(max-width:420px){.cat{grid-template-columns:auto 5.5em minmax(0,1fr) 7.5em}.row2{grid-template-columns:1fr}.top .c2{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s cubic-bezier(.3,1.4,.5,1)}.msg{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
@@ -277,8 +283,9 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
           <div><label for="fcat">หมวดหมู่</label><select id="fcat"></select></div>
           <div><label for="fdate">วันที่</label><input id="fdate" type="date" required></div>
         </div>
-        <label for="fchsel">ช่องทาง</label>
-        <div class="chrow" id="chrow"><select id="fchsel"></select><input id="fch" maxlength="40" autocomplete="off" placeholder="ชื่อช่องทาง เช่น บัตร KTC" hidden></div>
+        <label id="fchlab">ช่องทาง <span class="chiphint">· กดค้างที่ช่องทางเพื่อลบ</span></label>
+        <div class="chips" id="chips" role="radiogroup" aria-labelledby="fchlab"></div>
+        <input id="fch" maxlength="40" autocomplete="off" placeholder="ชื่อช่องทางใหม่ เช่น บัตร KTC" aria-label="ชื่อช่องทางใหม่" hidden>
         <label for="fnote">หมายเหตุ</label>
         <input id="fnote" maxlength="120" placeholder="รายละเอียดเพิ่มเติม (ไม่ใส่ก็ได้)">
         <img id="fbig" class="slipbig" alt="สลิปของรายการนี้" hidden>
@@ -288,6 +295,14 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
           <button class="btn pri" id="fsave">บันทึก</button>
         </div>
       </form>
+</dialog>
+
+<dialog id="ddel">
+  <form id="delform">
+    <h2 id="deltitle">ลบสมุดนี้?</h2>
+    <p class="sub" id="delmsg"></p>
+    <div class="acts"><button type="button" class="btn" data-close autofocus>ยกเลิก</button><button class="btn pri danger" id="delgo">ลบสมุด</button></div>
+  </form>
 </dialog>
 
 <dialog id="dnew">
@@ -309,13 +324,13 @@ dialog::backdrop{background:rgb(40 28 15/.45)}
     <div class="acts"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn pri">เข้าร่วม</button></div>
   </form>
 </dialog>
-<div id="toast" role="status"><span id="tmsg"></span><button id="tundo">เลิกทำ</button></div>
+<div id="toast" role="status" popover="manual"><span id="tmsg"></span><button id="tundo">เลิกทำ</button></div>
 
 <script type="module">
 import {firebaseConfig} from "./config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,writeBatch,arrayUnion} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,writeBatch,arrayUnion,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 {
 const CATS={out:["อาหาร","เดินทาง","ค่าเช่า/ผ่อนบ้าน","ค่าน้ำ ไฟ เน็ต","ของใช้ในบ้าน","ช้อปปิ้ง","สุขภาพ","บันเทิง","การศึกษา","ลูก/ครอบครัว","อื่นๆ"],in:["เงินเดือน","งานเสริม/ฟรีแลนซ์","ขายของ","ดอกเบี้ย/ลงทุน","ได้รับเงิน/ของขวัญ","อื่นๆ"]};
 const CHANS=["เงินสด","พร้อมเพย์","กสิกรไทย","ไทยพาณิชย์","กรุงเทพ","กรุงไทย","กรุงศรี","ttb","ออมสิน","ธ.ก.ส.","TrueMoney","บัตรเครดิต"];
@@ -345,9 +360,13 @@ async function resolveNames(ids){
   try{const ps=await user.profiles(need);for(const i of need)names[i]=ps?.[i]?.name||"สมาชิก"}catch(e){}
 }
 function toast(msg,undo){
-  $("tmsg").textContent=msg;$("tundo").style.display=undo?"":"none";$("toast").style.display="flex";
-  $("tundo").onclick=()=>{undo&&undo();$("toast").style.display="none"};
-  clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").style.display="none",6000);
+  const T=$("toast"),hide=()=>{T.style.display="none";try{T.hidePopover?.()}catch(e){}};
+  const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;
+  if(T.parentNode!==host){try{T.hidePopover?.()}catch(e){}host.appendChild(T)}
+  $("tmsg").textContent=msg;$("tundo").style.display=undo?"":"none";T.style.display="flex";
+  if(T.showPopover){try{T.hidePopover()}catch(e){}try{T.showPopover()}catch(e){}}
+  $("tundo").onclick=()=>{hide();undo&&undo()};
+  clearTimeout(toast.t);toast.t=setTimeout(hide,6000);
 }
 const myBooks=()=>books.filter(b=>(b.members||[]).includes(me)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
 const book=()=>myBooks().find(b=>b.id===cur);
@@ -387,7 +406,7 @@ async function render(){
   const chs=Object.entries(bych).sort((a,c)=>c[1]-a[1]);
   $("chans").innerHTML=chs.length?barRows(chs,tout,c=>c==="ไม่ระบุ"?"var(--mute)":CC[(hash(c)+3)%CC.length]):`<p class="empty">ใส่ช่องทางตอนบันทึก แล้วจะเห็นว่าเงินออกจากไหนบ้าง</p>`;
   const used=[...new Set(txs.map(t=>(t.channel||"").trim()).filter(Boolean))];
-  usedChans=used;if($("fchsel").value!=="__new")fillChans(getCh());
+  usedChans=used;if(!chAdding)fillChans(getCh());
   await resolveNames([...new Set([...rows.map(t=>t.by),...(b.members||[])])]);
   let last="",html="",n=0;
   for(const t of rows){
@@ -416,6 +435,7 @@ function renderMembers(b){renderBookSet(b);
    <div class="acts" style="justify-content:flex-start"><button class="btn" id="copy">คัดลอกรหัส</button>${b.type==="personal"?"":""}${isOwner?'<button class="btn" id="recode">เปลี่ยนรหัส</button>':""}${!isOwner?'<button class="btn" id="leave">ออกจากสมุดนี้</button>':""}</div>
    <label>หรือส่งลิงก์เชิญ กดแล้วเข้าสมุดได้ทันที</label><div class="acts" style="justify-content:flex-start"><button class="btn pri" id="share">ส่งลิงก์เชิญ</button></div>
    <div class="note">วิธีเชิญ: ส่งลิงก์เชิญให้เพื่อนหรือครอบครัวทาง LINE หรือแชทอื่น เมื่อเขาเปิดลิงก์และล็อกอินด้วย Google จะเข้าสมุดนี้และบันทึกร่วมกันได้ทันที หรือจะให้เขากด "มีรหัสเชิญ" แล้วใส่รหัสด้านบนก็ได้</div>
+   ${isOwner?'<div class="zone"><div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="btn danger" id="bdel">ลบสมุดนี้</button></div><p class="sub" style="font-size:13px;margin-top:8px">ลบสมุดพร้อมรายการและรูปสลิปทั้งหมด สมาชิกทุกคนจะไม่เห็นสมุดนี้อีก</p></div>':""}
    <div class="acts" style="justify-content:flex-start;margin-top:18px"><button class="btn ghost" id="logout">ออกจากระบบ</button><small class="sub" id="whoami"></small></div>`;
   $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(b.inviteCode);toast("คัดลอกรหัสแล้ว")}catch(e){toast("คัดลอกไม่ได้ จดรหัส "+b.inviteCode+" ไว้แทน")}};
   if($("recode"))$("recode").onclick=()=>save(b.id,{...strip(b),inviteCode:code()}).then(()=>toast("เปลี่ยนรหัสเชิญแล้ว รหัสเดิมใช้ไม่ได้อีก"));
@@ -424,8 +444,29 @@ function renderMembers(b){renderBookSet(b);
   $("share").onclick=async()=>{const text="มาจดบัญชีร่วมกันในสมุด \""+b.name+"\" กดลิงก์นี้ได้เลย";
     if(navigator.share){try{await navigator.share({title:"สมุดบัญชีร่วม",text,url:link});return}catch(e){if(e?.name==="AbortError")return}}
     try{await navigator.clipboard.writeText(text+" "+link);toast("คัดลอกลิงก์เชิญแล้ว วางส่งในแชทได้เลย")}catch(e){toast("ลิงก์เชิญ: "+link)}};
+  if($("bdel"))$("bdel").onclick=()=>askDelete(b.id);
   $("logout").onclick=()=>signOut(auth).then(()=>location.reload());
   $("whoami").textContent=auth.currentUser?.email?"ล็อกอินเป็น "+auth.currentUser.email:"";
+}
+function askDelete(id){const b=book();if(!b||b.id!==id||b.owner!==me)return;
+  const n=txs.length,others=(b.members||[]).length-1;
+  $("deltitle").textContent="ลบสมุด \""+b.name+"\"?";
+  $("delmsg").textContent=(n?"รายการทั้งหมด "+n+" รายการและรูปสลิปในสมุดนี้จะถูกลบไปด้วย ":"")+(others>0?"สมาชิกอีก "+others+" คนจะไม่เห็นสมุดนี้อีก ":"")+"ลบแล้วกู้คืนไม่ได้";
+  $("delgo").disabled=false;$("delgo").textContent="ลบสมุด";
+  $("delform").onsubmit=async e=>{e.preventDefault();$("delgo").disabled=true;$("delgo").textContent="กำลังลบ…";
+    try{await deleteBook(b);$("ddel").close();toast("ลบสมุด \""+b.name+"\" แล้ว")}
+    catch(err){if(cur===b.id&&book()&&!txUnsub)pick(cur);$("delgo").disabled=false;$("delgo").textContent="ลบสมุด";$("delmsg").textContent="ลบไม่สำเร็จ ลองใหม่อีกครั้ง ("+(err?.code||err?.message||err)+")"}};
+  $("ddel").showModal()}
+async function deleteBook(b){
+  if(cur===b.id&&txUnsub){try{txUnsub()}catch(e){}txUnsub=null}
+  const tx=await getDocs(collection(fs,"books",b.id,"tx"));
+  const refs=tx.docs.map(d=>d.ref),slipIds=new Set(tx.docs.map(d=>d.data().slipId).filter(Boolean));
+  for(const s of slipIds)refs.push(doc(fs,"books",b.id,"slips",s));
+  for(let i=0;i<refs.length;i+=400){const bt=writeBatch(fs);for(const r of refs.slice(i,i+400))bt.delete(r);await bt.commit()}
+  for(let k=0;k<50;k++){const left=await getDocs(query(collection(fs,"books",b.id,"slips"),limit(10)));if(left.empty)break;const bt=writeBatch(fs);for(const d of left.docs)bt.delete(d.ref);await bt.commit()}
+  if(b.inviteCode){try{await deleteDoc(doc(fs,"invites",b.inviteCode))}catch(e){}}
+  await deleteDoc(doc(fs,"books",b.id));
+  if(cur===b.id){cur=null;try{localStorage.removeItem("book")}catch(e){}}
 }
 const strip=b=>{const {id,...r}=b;return r};
 async function save(id,data){try{await db.collection("books").doc(id).set(data)}catch(e){toast("บันทึกไม่สำเร็จ: "+(e?.message||e))}}
@@ -435,14 +476,32 @@ function setKind(k,sel){kind=k;for(const el of document.querySelectorAll("[data-
 for(const el of document.querySelectorAll("[data-k]"))el.onclick=()=>setKind(el.dataset.k);
 let usedChans=[];
 function myChans(){try{return JSON.parse(localStorage.getItem("chans")||"[]").filter(x=>typeof x==="string")}catch(e){return []}}
-function rememberChan(c){if(!c||CHANS.includes(c))return;const l=myChans();if(!l.includes(c)){l.push(c);try{localStorage.setItem("chans",JSON.stringify(l.slice(-30)))}catch(e){}}}
-function fillChans(keep){const list=[...new Set([...CHANS,...usedChans,...myChans(),...(keep?[keep]:[])])];
-  $("fchsel").innerHTML=`<option value="">ไม่ระบุ</option>`+list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")+`<option value="__new">+ เพิ่มช่องทางใหม่…</option>`;
-  setCh(keep||"")}
-function setCh(v){v=String(v||"").trim();if(v&&![...$("fchsel").options].some(o=>o.value===v)){const o=document.createElement("option");o.value=v;o.textContent=v;$("fchsel").insertBefore(o,$("fchsel").lastElementChild)}
-  $("fchsel").value=v;$("fch").value="";$("fch").hidden=true;$("chrow").classList.remove("adding")}
-function getCh(){const v=$("fchsel").value;return v==="__new"?$("fch").value.trim():v}
-$("fchsel").onchange=()=>{const add=$("fchsel").value==="__new";$("fch").hidden=!add;$("chrow").classList.toggle("adding",add);if(add)$("fch").focus()};
+function hiddenChans(){try{return JSON.parse(localStorage.getItem("chansHidden")||"[]").filter(x=>typeof x==="string")}catch(e){return []}}
+function setHiddenChans(l){try{localStorage.setItem("chansHidden",JSON.stringify(l.slice(-60)))}catch(e){}}
+function rememberChan(c){if(!c)return;const h=hiddenChans();if(h.includes(c))setHiddenChans(h.filter(x=>x!==c));if(CHANS.includes(c))return;const l=myChans();if(!l.includes(c)){l.push(c);try{localStorage.setItem("chans",JSON.stringify(l.slice(-30)))}catch(e){}}}
+let chList=[],chVal="",chAdding=false;
+function fillChans(keep){const hid=hiddenChans();chList=[...new Set([...CHANS,...usedChans,...myChans()])].filter(c=>!hid.includes(c));setCh(keep||"")}
+function setCh(v){v=String(v||"").trim();if(v&&!chList.includes(v))chList.push(v);chVal=v;chAdding=false;$("fch").value="";drawChips()}
+function getCh(){return chAdding?$("fch").value.trim():chVal}
+function drawChips(){const on=v=>!chAdding&&v===chVal;
+  $("chips").innerHTML=[["","ไม่ระบุ"],...chList.map(c=>[c,c])].map(([v,t])=>`<button type="button" class="chip${on(v)?" on":""}" data-ch="${esc(v)}" role="radio" aria-checked="${on(v)}">${esc(t)}</button>`).join("")+`<button type="button" class="chip add${chAdding?" on":""}" id="chadd">+ เพิ่มช่องทาง</button>`;
+  $("fch").hidden=!chAdding}
+function delChan(c){if(!c)return;const h=hiddenChans();if(!h.includes(c))setHiddenChans([...h,c]);
+  const l=myChans();if(l.includes(c)){try{localStorage.setItem("chans",JSON.stringify(l.filter(x=>x!==c)))}catch(e){}}
+  const was=chVal===c,typed=chAdding?$("fch").value:"";fillChans(was?"":chVal);if(typed){chAdding=true;drawChips();$("fch").value=typed}
+  try{navigator.vibrate?.(15)}catch(e){}
+  toast("ลบช่องทาง \""+c+"\" แล้ว",()=>{setHiddenChans(hiddenChans().filter(x=>x!==c));if(l.includes(c))rememberChan(c);fillChans(was?c:chVal)})}
+{const box=$("chips");let t=null,sx=0,sy=0,fired=false;
+  const stop=()=>{clearTimeout(t);t=null;for(const x of box.querySelectorAll(".pressing"))x.classList.remove("pressing")};
+  const fire=b=>{stop();fired=true;delChan(b.dataset.ch)};
+  box.addEventListener("pointerdown",e=>{stop();fired=false;const b=e.target.closest("[data-ch]");if(!b||!b.dataset.ch||e.button>0)return;
+    sx=e.clientX;sy=e.clientY;b.classList.add("pressing");t=setTimeout(()=>fire(b),550)});
+  box.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
+  for(const ev of ["pointerup","pointercancel","pointerleave"])box.addEventListener(ev,stop);
+  box.addEventListener("contextmenu",e=>{const b=e.target.closest("[data-ch]");if(!b)return;e.preventDefault();if(b.dataset.ch&&!fired)fire(b)});
+  box.addEventListener("click",e=>{if(fired){fired=false;e.preventDefault();return}
+    const b=e.target.closest("[data-ch]");if(b){chVal=b.dataset.ch;chAdding=false;drawChips();return}
+    if(e.target.closest("#chadd")){chAdding=true;drawChips();$("fch").focus()}})}
 $("fx").onclick=()=>$("dform").close();
 function cancelEdit(){editing=null;setKind("out");clearSlip();$("fbig").hidden=true;$("ftitle").textContent="บันทึกรายการใหม่";$("fdel").hidden=$("fcancel").hidden=true;$("fsave").textContent="บันทึก";$("famt").value="";$("fname").value="";$("fnote").value="";fillChans("");$("fdate").value=ymd(new Date())}
 function startEdit(id){const t=txs.find(x=>x.id===id);if(!t)return;openForm();editing=t;setKind(t.kind==="in"?"in":"out",t.category);
@@ -503,7 +562,8 @@ function slipPrompt(){
  "category": the best fit from this list for what the money was spent on, guessing from the recipient: ${JSON.stringify(CATS.out)}}`;
 }
 let slipMod=null,slipWarm=false;
-function guessCat(text,kind){return (KW.find(([k,,re])=>k===kind&&re.test(text||""))||[])[1]||"อื่นๆ"}
+const DEFCAT={out:"อาหาร",in:"อื่นๆ"};
+function guessCat(text,kind){return (KW.find(([k,,re])=>k===kind&&re.test(text||""))||[])[1]||DEFCAT[kind]}
 async function readSlip(file){
   slipMod=slipMod||await import("./slip.js");
   const r=slipMod.parseSlip(await slipMod.ocrSlip(file));slipWarm=true;
@@ -564,8 +624,8 @@ function parseLine(line){
   if(ch){channel=ch;rest=rest.replace(ch," ")}else{const card=rest.match(/(บัตร\s*\S+)/);if(card){channel=card[1];rest=rest.replace(card[1]," ")}else if(/โอน/.test(rest)&&!channel)channel=""}
   rest=rest.replace(/\s+/g," ").replace(/^(จ่าย|ค่า(?=\s)|ซื้อ)\s*/,"").trim();
   let kind=INWORD.test(t)?"in":"out";
-  let cat=(KW.find(([k,,re])=>k===kind&&re.test(rest||t))||[])[1]||"อื่นๆ";
-  return {kind,amount:Math.round(amount*100)/100,category:cat,title:rest.slice(0,80),note:"",date,channel};
+  const hit=(KW.find(([k,,re])=>k===kind&&re.test(rest||t))||[])[1];const cat=hit||DEFCAT[kind];
+  return {kind,guessed:!hit,amount:Math.round(amount*100)/100,category:cat,title:rest.slice(0,80),note:"",date,channel};
 }
 async function aiParse(text){
   if(!sample)return null;
@@ -578,7 +638,7 @@ ${text.slice(0,600)}`;
 }
 function clean(it){
   const kind=it.kind==="in"?"in":"out";const amount=Math.round(Number(String(it.amount).replace(/[^0-9.]/g,""))*100)/100;if(!(amount>0))return null;
-  const category=CATS[kind].includes(it.category)?it.category:"อื่นๆ";
+  const category=CATS[kind].includes(it.category)?it.category:DEFCAT[kind];
   const date=/^\d{4}-\d{2}-\d{2}$/.test(it.date||"")?it.date:ymd(new Date());
   return {kind,amount,category,date,title:String(it.title||it.note||"").trim().slice(0,80),note:it.title?String(it.note||"").trim().slice(0,120):"",channel:String(it.channel||"").trim().slice(0,40)};
 }
@@ -628,7 +688,7 @@ async function onSay(text){
     addMsg({who:"bot",text:"ใส่จำนวนเงินด้วยน้า เช่น \"กาแฟ 80\" หรือ \"เงินเดือน 30000\" พิมพ์หลายบรรทัดได้ หรือพิมพ์ \"สรุปเดือนนี้\""});return}
   const wait={who:"bot",text:"กำลังจด…",typing:true};addMsg(wait);
   const local=text.split(/\n+/).map(parseLine).filter(Boolean);
-  const needAi=sample&&(local.length===0||local.some(x=>x.category==="อื่นๆ")||text.split(/\n+/).filter(l=>l.trim()).length!==local.length);
+  const needAi=sample&&(local.length===0||local.some(x=>x.guessed)||text.split(/\n+/).filter(l=>l.trim()).length!==local.length);
   let items=needAi?(await aiParse(text)):null;
   items=(items&&items.length?items:local).map(clean).filter(Boolean);
   chatMsgs=chatMsgs.filter(m=>m!==wait);
