@@ -332,7 +332,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,updateDoc,deleteDoc,onSnapshot,query,where,writeBatch,arrayUnion,getDocs,limit} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 {
-const CATS={out:["อาหาร","เดินทาง","ค่าเช่า/ผ่อนบ้าน","ค่าน้ำ ไฟ เน็ต","ของใช้ในบ้าน","ช้อปปิ้ง","สุขภาพ","บันเทิง","การศึกษา","ลูก/ครอบครัว","อื่นๆ"],in:["เงินเดือน","งานเสริม/ฟรีแลนซ์","ขายของ","ดอกเบี้ย/ลงทุน","ได้รับเงิน/ของขวัญ","อื่นๆ"]};
+const CATS={out:["อาหาร","เดินทาง","ค่าเช่า/ผ่อนบ้าน","ค่าน้ำ ไฟ เน็ต","ของใช้ในบ้าน","ช้อปปิ้ง","สุขภาพ","บันเทิง","Subscription","การศึกษา","ลูก/ครอบครัว","อื่นๆ"],in:["เงินเดือน","งานเสริม/ฟรีแลนซ์","ขายของ","ดอกเบี้ย/ลงทุน","ได้รับเงิน/ของขวัญ","อื่นๆ"]};
 const CHANS=["เงินสด","พร้อมเพย์","กสิกรไทย","ไทยพาณิชย์","กรุงเทพ","กรุงไทย","กรุงศรี","ttb","ออมสิน","ธ.ก.ส.","TrueMoney","บัตรเครดิต"];
 const CC=["#e0a458","#f4a89a","#d9576b","#8cb369","#5b9a8b","#7b9acc","#b48ead","#c9a227","#e07a5f","#a3b18a","#bc8a5f","#6d8ea0"];
 const TYPES={personal:"ส่วนตัว",couple:"คู่รัก",family:"ครอบครัว",group:"กลุ่มเพื่อน"};
@@ -599,13 +599,14 @@ async function takeSlip(file){
   document.addEventListener("paste",e=>{if($("main").hidden)return;const its=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith("image/"));if(its.length){e.preventDefault();$("dform").open?takeSlip(its[0]):chatSlips(its)}});
   document.addEventListener("dragover",e=>e.preventDefault());document.addEventListener("drop",e=>{e.preventDefault();if($("main").hidden||(e.target.closest&&e.target.closest("#drop")))return;const fl=[...(e.dataTransfer?.files||[])];if(fl.length)($("dform").open?takeSlip(fl[0]):chatSlips(fl))});}
 /* ---------- chat entry ---------- */
-const KW=[["out","ค่าน้ำ ไฟ เน็ต",/ค่าไฟ|ไฟฟ้า|ประปา|ค่าน้ำ(?!มัน)|เน็ต|อินเทอร์เน็ต|ค่าโทร|ค่ามือถือ|true ?move|ais|dtac/i],
+const KW=[["out","Subscription",/subscription|ซับสคริป|ค่าสมาชิก|สมัครสมาชิก|netflix|เน็ตฟลิก|spotify|youtube|ยูทูบ|disney|icloud|apple ?(music|one|tv)|app ?store|google ?(one|play)|prime ?video|hbo|viu|wetv|iqiyi|trueid|monomax|chat ?gpt|openai|claude|canva|adobe|notion|line ?(music|premium)/i],
+ ["out","ค่าน้ำ ไฟ เน็ต",/ค่าไฟ|ไฟฟ้า|ประปา|ค่าน้ำ(?!มัน)|เน็ต|อินเทอร์เน็ต|ค่าโทร|ค่ามือถือ|true ?move|ais|dtac/i],
  ["out","ค่าเช่า/ผ่อนบ้าน",/ค่าเช่า|ค่าห้อง|ผ่อนบ้าน|ผ่อนคอนโด|ค่าส่วนกลาง/],
  ["out","เดินทาง",/น้ำมัน|เติมน้ำมัน|bts|mrt|แท็กซี่|taxi|grab(?! ?food)|bolt|วินมอ|ทางด่วน|ค่ารถ|รถเมล์|ที่จอดรถ|เครื่องบิน|รถไฟ/i],
  ["out","สุขภาพ",/ยา|หมอ|คลินิก|โรงพยาบาล|ฟิตเนส|ทำฟัน|วิตามิน/],
  ["out","การศึกษา",/หนังสือ|คอร์ส|ค่าเทอม|เรียน/],
  ["out","ลูก/ครอบครัว",/ลูก|นมผง|ผ้าอ้อม|ให้พ่อ|ให้แม่|ค่าขนมลูก/],
- ["out","บันเทิง",/หนัง|netflix|spotify|youtube|เกม|คอนเสิร์ต|เที่ยว|คาราโอเกะ|disney/i],
+ ["out","บันเทิง",/หนัง|เกม|คอนเสิร์ต|เที่ยว|คาราโอเกะ/i],
  ["out","ของใช้ในบ้าน",/ผงซักฟอก|ทิชชู่|ของใช้|โลตัส|lotus|บิ๊กซี|big ?c|แม็คโคร|makro|น้ำยา/i],
  ["out","ช้อปปิ้ง",/เสื้อ|รองเท้า|กระเป๋า|shopee|lazada|ช้อป|เครื่องสำอาง|ครีม/i],
  ["out","อาหาร",/กาแฟ|ข้าว|ก๋วยเตี๋ยว|ชา|ขนม|อาหาร|หมูกระทะ|ชาบู|บุฟเฟ่|ส้มตำ|น้ำ|เครื่องดื่ม|food|lineman|เซเว่น|7-?11|กับข้าว|มื้อ|เบเกอรี่|ไอติม|ผลไม้/i],
